@@ -28,12 +28,27 @@ export function createReferenceEditors(entity: EntityResponse, sources: readonly
         next.setAttribute('aria-label', `Opciones siguientes de ${label}`);
         const count = element('span'), error = element('span');
         error.className = 'field-error';
+        error.setAttribute('role', 'status');
         const numbers = pageStrip();
         field.append(element('label', label), search, input, previous, numbers, next, count, error);
         let page = 1, revision = 0;
         let options: ReturnType<typeof referenceOptions> = [];
+        let currentOption = referenceOptions(reference, source.rows).find(option => names.every(name => option.values[name] === values[name]));
+        function showCurrent() {
+            const label = currentOption && names.every(name => currentOption?.values[name] === values[name])
+                ? currentOption.label : names.map(name => String(values[name])).join(' / ');
+            input.add(new Option(label, 'current'));
+            input.value = 'current';
+        }
         const refresh = async () => {
             const current = ++revision;
+            // A new search or parent key makes the previous choices obsolete.
+            input.disabled = true;
+            input.replaceChildren();
+            if (names.every(name => values[name] != null)) showCurrent();
+            options = [];
+            count.textContent = '';
+            error.textContent = '';
             numbers.replaceChildren();
             previous.disabled = next.disabled = true;
             const where = Object.fromEntries(Object.entries(reference.fields).filter(([name]) => values[name] != null &&
@@ -48,15 +63,16 @@ export function createReferenceEditors(entity: EntityResponse, sources: readonly
                 input.replaceChildren(new Option(input.required ? 'Elegí una opción…' : 'Ninguna', ''));
                 options.forEach((option, index) => input.add(new Option(option.label, String(index))));
                 const selected = options.findIndex(option => names.every(name => option.values[name] === values[name]));
+                if (selected >= 0) currentOption = options[selected];
                 input.value = selected < 0 ? '' : String(selected);
                 if (selected < 0 && names.every(name => values[name] != null)) {
-                    input.add(new Option(names.map(name => String(values[name])).join(' / '), 'current'));
-                    input.value = 'current';
+                    showCurrent();
                 }
                 pageNumbers(numbers, page, Math.ceil(result.matched / source.target.browsing.pageSize), n => {
                     page = n;
                     void refresh();
                 });
+                input.disabled = false;
                 previous.disabled = page <= 1;
                 next.disabled = page * source.target.browsing.pageSize >= result.matched;
                 count.textContent = ` ${page} / ${Math.max(1, Math.ceil(result.matched / source.target.browsing.pageSize))} `;
@@ -68,7 +84,9 @@ export function createReferenceEditors(entity: EntityResponse, sources: readonly
         previous.onclick = () => { page--; void refresh(); };
         next.onclick = () => { page++; void refresh(); };
         input.onchange = () => {
-            const selected = input.value === 'current' ? values : input.value === '' ? {} : options[Number(input.value)]!.values;
+            if (input.disabled || input.value === 'current') return;
+            currentOption = input.value === '' ? undefined : options[Number(input.value)];
+            const selected = currentOption?.values ?? {};
             const changed = names.filter(name => values[name] !== (selected[name] ?? null));
             for (const other of references) {
                 if (other !== reference && changed.some(name => Object.hasOwn(other.fields, name))) {
