@@ -1,3 +1,4 @@
+import {sheetControls} from './helpers/sheet-controls.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import express from 'express';
@@ -47,6 +48,10 @@ test('related records page, cache and refresh through the real API', {timeout: 9
                 await resize(1440, 900);
                 await send('Page.navigate', {url: `http://127.0.0.1:${server.address().port}`});
                 await waitFor(() => typeof document.querySelector('#login-form')?.onsubmit === 'function');
+                await t.test('jump directly, preserve an off-page foreign key and distinguish false from null', async () => {
+                    assert.deepEqual(await inPage(sheetControls), {labels: ['1', '19', '20', '21', '200'], jumps: [200],
+                        active: false, dirty: true, nullable: null, queries: [1, 80], retained: 42, selected: 'current'});
+                });
                 await inPage(() => {
                     document.querySelector('#login-user').value = 'browser';
                     document.querySelector('#identity-form').requestSubmit();
@@ -71,7 +76,7 @@ test('related records page, cache and refresh through the real API', {timeout: 9
 
                 await t.test('only the current association page and exact visible target keys are fetched', async () => {
                     assert.equal(await rowCount(), 10);
-                    assert.match(await textOf('.related-controls [role=status]'), /201 registros · 1 \/ 21/);
+                    assert.match(await textOf('.related-controls [role=status]'), /201 registros, página 1 \/ 21/);
                     assert.match(await textOf('.related-scroll'), /M001 — DC — Materia 1/);
                     assert.match(await textOf('.related-scroll'), /2026/);
                     assert.match(await textOf('.related-scroll'), /1C/);
@@ -83,7 +88,7 @@ test('related records page, cache and refresh through the real API', {timeout: 9
                     assert.ok(targets.every(({query}) => query.where.cod_dep === 'DC' && /^M0[01]\d$/.test(query.where.cod_mat)));
                 });
                 await t.test('returning to a visited page uses the dialog cache', async () => {
-                    await click('.related-controls [aria-label=Siguiente]');
+                    await click('.related-controls [aria-label="Ir a página 2"]');
                     await ready();
                     assert.match(await textOf('.related-controls [role=status]'), /2 \/ 21/);
                     assert.match(await textOf('.related-scroll'), /M011 — DC — Materia 11/);

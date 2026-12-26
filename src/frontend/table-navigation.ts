@@ -9,9 +9,24 @@ export function createTableNavigation(select: (name: string) => void) {
     const list = document.querySelector<HTMLElement>('#table-list')!;
     const layout = observeSheetLayout(panel, toggle);
     const buttons = () => [...list.querySelectorAll<HTMLButtonElement>('button[data-entity]')];
-    toggle.onclick = () => { panel.showModal(); toggle.setAttribute('aria-expanded', 'true'); };
+    const workspace = document.querySelector<HTMLElement>('#workspace')!;
+    toggle.onclick = () => {
+        if (workspace.classList.contains('can-dock')) {
+            workspace.classList.toggle('tables-collapsed');
+            layout();
+        } else {
+            panel.showModal();
+            toggle.setAttribute('aria-expanded', 'true');
+            toggle.setAttribute('aria-label', 'Cerrar planillas');
+        }
+    };
     document.querySelector<HTMLButtonElement>('#close-tables')!.onclick = () => panel.close();
-    panel.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'false'));
+    panel.addEventListener('close', () => {
+        if (!panel.open) {
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-label', 'Abrir planillas');
+        }
+    });
     search.oninput = () => {
         const filter = search.value.trim().toLocaleLowerCase();
         for (const button of buttons()) button.hidden = !button.textContent!.toLocaleLowerCase().includes(filter);

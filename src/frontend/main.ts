@@ -1,3 +1,4 @@
+import {pageNumbers, pageStrip} from './page-numbers.js';
 import type {EntityCreate, EntityKey, EntityName, EntityResponse, EntityUpdate, DeleteDependencyCheck, EntityQuery} from '../backend/browser-contract.js';
 import {ApiRequestError, checkDeleteDependencies, createRow, deleteRows, isAuthenticated, listEntities, updateRow, watchEntities} from './api.js';
 import {createEntityCache} from './entity-cache.js';
@@ -396,7 +397,8 @@ async function show(name: EntityName): Promise<void> {
     const pageSpan = element('span');
     const prevBtn = actionButton('Anterior', 'previous', () => { if (page > 1) void changeQuery({...query(), page: page - 1}); });
     const nextBtn = actionButton('Siguiente', 'next', () => { void changeQuery({...query(), page: page + 1}); });
-    pagination.append(prevBtn, pageSpan, nextBtn);
+    const numbers = pageStrip();
+    pagination.append(prevBtn, numbers, nextBtn, pageSpan);
     toolbar.append(pagination);
 
     const scroll = element('div');
@@ -427,6 +429,7 @@ async function show(name: EntityName): Promise<void> {
         pageSpan.textContent = `${page} / ${totalPages}`;
         pageSpan.setAttribute('aria-label', `Página ${page} de ${totalPages}`);
         pageSpan.title = `Página ${page} de ${totalPages}`;
+        pageNumbers(numbers, page, totalPages, n => void changeQuery({...query(), page: n}));
         prevBtn.disabled = page <= 1;
         nextBtn.disabled = page >= totalPages;
         selectVisible.disabled = paged.length === 0;
@@ -478,7 +481,7 @@ async function show(name: EntityName): Promise<void> {
             const checkbox = element('input');
             checkbox.type = 'checkbox';
             checkbox.checked = selectedRows.has(selectionKey(row));
-            checkbox.setAttribute('aria-label', `Seleccionar fila ${Object.values(rowKey(entity, row)).join(' · ')}`);
+            checkbox.setAttribute('aria-label', `Seleccionar fila ${Object.values(rowKey(entity, row)).join(' / ')}`);
             checkbox.onchange = () => {
                 if (checkbox.checked) selectedRows.set(selectionKey(row), row);
                 else selectedRows.delete(selectionKey(row));

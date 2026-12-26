@@ -300,7 +300,11 @@ test('table navigation and spreadsheet work with the real API', {timeout: 90000}
 
                     await resize(1440, 900);
                     await waitFor(() => document.querySelector('#workspace').classList.contains('docked'));
-                    assert.equal(await isVisible('#open-tables'), false);
+                    assert.equal(await isVisible('#open-tables'), true);
+                    await click('#open-tables');
+                    await waitFor(() => !document.querySelector('#tables-panel').open);
+                    await click('#open-tables');
+                    await waitFor(() => document.querySelector('#workspace').classList.contains('docked'));
                     assert.equal(await inPage(() => document.querySelector('#tables-panel').matches(':modal')), false);
                     assert.equal(await inPage(() => {
                         const scroll = document.querySelector('.table-scroll');

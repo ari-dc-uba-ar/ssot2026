@@ -95,7 +95,7 @@ test('entity data preserves JSON value types and exposes only display metadata',
             {name: 'plan', entity: 'planes', fields: {plan: 'plan'}, displayFields: ['plan', 'descripcion']},
             {name: 'departamento', entity: 'departamentos', fields: {cod_dep: 'cod_dep'}, displayFields: ['cod_dep', 'departamento']},
         ],
-        referencedBy: [{name: 'materia', entity: 'enrolamientos', label: 'Inscripciones', fields: {cod_mat: 'cod_mat', cod_dep: 'cod_dep'}}],
+        referencedBy: [{cardinality: 'one-to-many', name: 'materia', entity: 'enrolamientos', label: 'Inscripciones', fields: {cod_mat: 'cod_mat', cod_dep: 'cod_dep'}}],
         rows: [{cod_mat: 'ALG', cod_dep: 'DM', materia: 'Álgebra', plan: 2026, obligatoria: false}],
     });
     assert.match(sql, /SELECT "cod_mat", "cod_dep", "materia", "plan", "obligatoria"/);

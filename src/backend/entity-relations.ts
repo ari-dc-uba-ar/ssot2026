@@ -19,3 +19,17 @@ export function entityReferences(entity: EntityInfo<typeof myContext>, entities:
         }];
     });
 }
+
+// Reverse cardinality follows declared keys, never the size of a returned page.
+// A record with extra business fields is not a pure membership link.
+export function reverseCardinality(source: EntityInfo<typeof myContext>, fields: readonly string[]) {
+    const keys = [source.pk, ...Object.values(source.uks)];
+    const unique = (names: readonly string[]) => keys.some(key =>
+        key.length === names.length && key.every(name => names.includes(name)));
+    if (unique(fields)) return 'one-to-one' as const;
+    const links = Object.values(source.fks);
+    const pair = links.flatMap(fk => Object.keys(fk.fields));
+    if (links.length === 2 && unique(pair) && Object.keys(source.fields).every(name =>
+        source.pk.includes(name) || pair.includes(name))) return 'many-to-many' as const;
+    return 'one-to-many' as const;
+}

@@ -30,7 +30,9 @@ export type EntityResponse = {
     inputs: EntityInputColumn[];
     foreignKeys: EntityForeignKey[];
     references: EntityForeignKey[];
-    referencedBy: (Omit<EntityForeignKey, 'displayFields'> & {label: string})[];
+    referencedBy: (Omit<EntityForeignKey, 'displayFields'> & {
+        label: string; cardinality: 'one-to-one' | 'one-to-many' | 'many-to-many';
+    })[];
     rows: EntityRow[];
     versions: string[];
     window: EntityWindow;

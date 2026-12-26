@@ -1,3 +1,4 @@
+import {pageNumbers, pageStrip} from './page-numbers.js';
 import type {EntityResponse} from '../backend/browser-contract.js';
 import type {LoadedReferenceSource} from './reference-sources.js';
 import {referenceOptions} from './foreign-keys.js';
@@ -27,11 +28,14 @@ export function createReferenceEditors(entity: EntityResponse, sources: readonly
         next.setAttribute('aria-label', `Opciones siguientes de ${label}`);
         const count = element('span'), error = element('span');
         error.className = 'field-error';
-        field.append(element('label', label), search, input, previous, count, next, error);
+        const numbers = pageStrip();
+        field.append(element('label', label), search, input, previous, numbers, next, count, error);
         let page = 1, revision = 0;
         let options: ReturnType<typeof referenceOptions> = [];
         const refresh = async () => {
             const current = ++revision;
+            numbers.replaceChildren();
+            previous.disabled = next.disabled = true;
             const where = Object.fromEntries(Object.entries(reference.fields).filter(([name]) => values[name] != null &&
                 references.some(other => other !== reference && Object.hasOwn(other.fields, name)))
                 .map(([name, target]) => [target, values[name]!]));
@@ -49,6 +53,10 @@ export function createReferenceEditors(entity: EntityResponse, sources: readonly
                     input.add(new Option(names.map(name => String(values[name])).join(' / '), 'current'));
                     input.value = 'current';
                 }
+                pageNumbers(numbers, page, Math.ceil(result.matched / source.target.browsing.pageSize), n => {
+                    page = n;
+                    void refresh();
+                });
                 previous.disabled = page <= 1;
                 next.disabled = page * source.target.browsing.pageSize >= result.matched;
                 count.textContent = ` ${page} / ${Math.max(1, Math.ceil(result.matched / source.target.browsing.pageSize))} `;
@@ -60,7 +68,7 @@ export function createReferenceEditors(entity: EntityResponse, sources: readonly
         previous.onclick = () => { page--; void refresh(); };
         next.onclick = () => { page++; void refresh(); };
         input.onchange = () => {
-            const selected = input.value === '' ? {} : options[Number(input.value)]!.values;
+            const selected = input.value === 'current' ? values : input.value === '' ? {} : options[Number(input.value)]!.values;
             const changed = names.filter(name => values[name] !== (selected[name] ?? null));
             for (const other of references) {
                 if (other !== reference && changed.some(name => Object.hasOwn(other.fields, name))) {

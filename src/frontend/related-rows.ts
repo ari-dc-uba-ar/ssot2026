@@ -1,3 +1,4 @@
+import {pageNumbers, pageStrip} from './page-numbers.js';
 import type {EntityResponse, EntityRow, EntityQuery} from '../backend/browser-contract.js';
 import {createEntityCache} from './entity-cache.js';
 import {loadRelatedPage} from './related-page.js';
@@ -15,7 +16,11 @@ export function relatedRows(entity: EntityResponse, row: EntityRow, source: Retu
         section.className = 'related-rows';
         section.dataset['entity'] = relationship.entity;
         section.dataset['relationship'] = relationship.name;
-        section.append(element('summary', `${relationship.label} · ${relationship.name}`));
+        const summary = element('summary', relationship.label + ' - ' + relationship.name);
+        const kind = relationship.cardinality;
+        summary.append(element('small', ' (' + (kind === 'one-to-one' ? 'Uno a uno' :
+            kind === 'many-to-many' ? 'Muchos a muchos' : 'Uno a muchos') + ')'));
+        section.append(summary);
         const controls = element('div');
         controls.className = 'related-controls';
         const count = element('span');
@@ -24,7 +29,7 @@ export function relatedRows(entity: EntityResponse, row: EntityRow, source: Retu
         body.className = 'related-scroll';
         body.tabIndex = 0;
         body.setAttribute('role', 'region');
-        body.setAttribute('aria-label', `${relationship.label} · ${relationship.name}`);
+        body.setAttribute('aria-label', `${relationship.label} - ${relationship.name}`);
         let page = 1, revision = 0;
         let query: EntityQuery = {};
         const filters = queryControls(() => query, async next => { query = next; await render(1); });
@@ -32,11 +37,13 @@ export function relatedRows(entity: EntityResponse, row: EntityRow, source: Retu
         const previous = actionButton('Anterior', 'previous', () => void render(page - 1));
         const next = actionButton('Siguiente', 'next', () => void render(page + 1));
         const refresh = actionButton('Actualizar registros relacionados', 'refresh', () => source.invalidate(relationship.entity));
-        controls.append(previous, count, next, refresh);
+        const numbers = pageStrip();
+        controls.append(previous, numbers, next, count, refresh);
         section.append(filters.node, controls, body);
         async function render(requested = page): Promise<void> {
             const current = ++revision;
             page = requested;
+            numbers.replaceChildren();
             previous.disabled = next.disabled = true;
             section.setAttribute('aria-busy', 'true');
             count.textContent = 'Cargando…';
@@ -48,7 +55,8 @@ export function relatedRows(entity: EntityResponse, row: EntityRow, source: Retu
                 if (disposed || current !== revision) return;
                 page = result?.page ?? 1;
                 filters.update(result?.fields ?? []);
-                count.textContent = `${result?.matched ?? 0} registros · ${page} / ${result?.totalPages ?? 1}`;
+                count.textContent = `${result?.matched ?? 0} registros, página ${page} / ${result?.totalPages ?? 1}`;
+                pageNumbers(numbers, page, result?.totalPages ?? 1, n => void render(n));
                 previous.disabled = page <= 1;
                 next.disabled = page >= (result?.totalPages ?? 1);
                 if (!result?.rows.length) { body.replaceChildren(element('p', 'Sin registros.')); return; }

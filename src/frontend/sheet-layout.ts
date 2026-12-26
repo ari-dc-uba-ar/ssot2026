@@ -25,9 +25,13 @@ export function observeSheetLayout(panel: HTMLDialogElement, toggle: HTMLButtonE
         table.style.width = 'max-content';
         content.classList.remove('roomy-actions');
         const gap = parseFloat(getComputedStyle(workspace).columnGap) || 0;
-        const docked = panelWidth + table.getBoundingClientRect().width + gap <= workspace.clientWidth;
+        const fits = window.matchMedia('(min-width: 60rem)').matches &&
+            panelWidth + table.getBoundingClientRect().width + gap <= workspace.clientWidth;
+        workspace.classList.toggle('can-dock', fits);
+        const docked = fits && !toggle.hidden && !workspace.classList.contains('tables-collapsed');
         workspace.classList.toggle('docked', docked);
-        toggle.hidden = docked;
+        toggle.setAttribute('aria-expanded', String(docked));
+        toggle.setAttribute('aria-label', docked ? 'Cerrar planillas' : 'Abrir planillas');
         if (docked && !panel.open) panel.show();
         if (!docked && panel.open) panel.close();
         content.classList.add('roomy-actions');

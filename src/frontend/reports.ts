@@ -1,3 +1,4 @@
+import {pageNumbers, pageStrip} from './page-numbers.js';
 import type {EntityName, EntityQuery, ReportDefinition, ReportMeasure, ReportJoin} from '../backend/browser-contract.js';
 import type {createEntityCache} from './entity-cache.js';
 import {loadReport, loadReportDefinition} from './api.js';
@@ -56,7 +57,8 @@ export function reportsPage(catalog: Readonly<Record<EntityName, string>>, sourc
     const refresh = actionButton('Actualizar reporte', 'refresh', () => { void (definition ? render() : selectTable()); });
     const pagination = element('div');
     pagination.className = 'related-controls';
-    pagination.append(previous, status, next, refresh);
+    const numbers = pageStrip();
+    pagination.append(previous, numbers, next, status, refresh);
     const results = element('div');
     results.className = 'report-results';
     results.tabIndex = 0;
@@ -133,6 +135,7 @@ export function reportsPage(catalog: Readonly<Record<EntityName, string>>, sourc
         joinPanel.disabled = true;
         controls.node.inert = true;
         generate.disabled = true;
+        numbers.replaceChildren();
         previous.disabled = next.disabled = true;
         filters = {};
         groups.replaceChildren(element('legend', 'Agrupar por'));
@@ -172,6 +175,7 @@ export function reportsPage(catalog: Readonly<Record<EntityName, string>>, sourc
         if (!definition || disposed) return;
         const current = ++revision;
         status.textContent = 'Cargando…';
+        numbers.replaceChildren();
         previous.disabled = next.disabled = true;
         node.setAttribute('aria-busy', 'true');
         try {
@@ -183,7 +187,8 @@ export function reportsPage(catalog: Readonly<Record<EntityName, string>>, sourc
             if (disposed || current !== revision) return;
             page = response.page;
             const pages = Math.max(1, Math.ceil(response.total / response.pageSize));
-            status.textContent = `${response.total} resultados · ${page} / ${pages}`;
+            status.textContent = `${response.total} resultados, página ${page} / ${pages}`;
+            pageNumbers(numbers, page, pages, n => void render(n));
             previous.disabled = page <= 1;
             next.disabled = page >= pages;
             controls.update(definition.columns);

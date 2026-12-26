@@ -214,3 +214,11 @@ thead .pinned-col { z-index: 3; background: var(--surface-alt); }
 .menu-group { display: grid; gap: 4px; }
 .menu-group > summary { cursor: pointer; font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); padding: 6px 2px 2px; }
 .menu-group[open] > summary { margin-bottom: 2px; }
+
+.pagination, .related-controls { flex-wrap: wrap; }
+.page-numbers { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.page-numbers:empty { display: none; }
+.page-numbers button { min-width: 2rem; min-height: 2rem; padding: 2px 5px; font-variant-numeric: tabular-nums; }
+.page-numbers [aria-current=page] { font-weight: bold; outline: 2px solid currentColor; outline-offset: -3px; }
+.table-scroll .field:has(> input.sheet-boolean) { min-width: 2rem; text-align: center; }
+.table-scroll .field > input.sheet-boolean { width: 1.15rem; height: 1.15rem; margin: 0; vertical-align: middle; }

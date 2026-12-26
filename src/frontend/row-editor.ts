@@ -71,6 +71,23 @@ export function createRowEditor(entity: EntityResponse, sources: readonly Loaded
             field.append(label, input, error);
             return [{label: label.textContent!, field, names: group.fields, error, read: () => group.fields.map(name => [name, references.value(name)] as const)}];
         }
+        // An optional update must distinguish omission from false. Nullable flags
+        // likewise keep the existing three-state selector.
+        if (column.type === 'boolean' && !column.nullable && !(row && column.optionalOnUpdate)) {
+            const label = column.label;
+            const field = element('div');
+            field.className = 'field';
+            const input = element('input');
+            input.type = 'checkbox';
+            input.className = 'sheet-boolean';
+            input.name = column.name;
+            input.checked = values[column.name] === true;
+            input.setAttribute('aria-label', label);
+            const error = element('span');
+            error.className = 'field-error';
+            field.append(input, error);
+            return [{label, field, names: [column.name], error, read: () => [[column.name, input.checked] as const]}];
+        }
         const editor = createValueField(column, values[column.name], !!row && column.optionalOnUpdate);
         const error = element('span');
         error.className = 'field-error';

@@ -1,3 +1,4 @@
+import {reverseCardinality} from '../dist/backend/entity-relations.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createReferenceFields, referenceOptions} from '../dist/frontend/foreign-keys.js';
@@ -267,4 +268,14 @@ test('an explicit Period entity joins through Course and filters complete month/
     fields.change('month', null);
     fields.change('subject', '101', fields.options('subject').find(option => option.label === '101 — Algebra').key);
     assert.deepEqual(fields.options('month').map(option => option.values), [{month: 8, year: 2027}]);
+});
+
+test('reverse links distinguish a unique owner, a pure membership and a business record', () => {
+    const source = {pk: ['id'], uks: {membership: ['a', 'b']}, fields: {id: {}, a: {}, b: {}},
+        fks: {left: {fields: {a: 'id'}}, right: {fields: {b: 'id'}}}};
+    assert.equal(reverseCardinality(source, ['id']), 'one-to-one');
+    assert.equal(reverseCardinality(source, ['b', 'a']), 'one-to-one');
+    assert.equal(reverseCardinality(source, ['a']), 'many-to-many');
+    assert.equal(reverseCardinality({...source, fields: {...source.fields, year: {}}}, ['a']), 'one-to-many');
+    assert.equal(reverseCardinality({...source, uks: {}}, ['b']), 'one-to-many');
 });

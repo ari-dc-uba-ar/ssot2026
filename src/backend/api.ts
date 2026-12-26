@@ -14,7 +14,7 @@ import {allowedFields} from './column-security.js';
 import {insertPreparedRow, prepareEntityWrite} from './entity-write.js';
 import {csvCapabilities, exportEntityCsv, importEntityCsv} from './entity-csv.js';
 import {csvSettings} from './csv-settings.js';
-import {entityReferences} from './entity-relations.js';
+import {entityReferences, reverseCardinality} from './entity-relations.js';
 import {reportDefinition, runReport} from './reports.js';
 import {createReportCatalog} from './report-joins.js';
 
@@ -59,7 +59,8 @@ export function registerEntityApi(app: Express, pool: Pick<Pool, 'query' | 'conn
         const references = referencesByEntity.get(definition.name)!;
         const referencedBy = [...referencesByEntity].flatMap(([source, references]) => references
             .filter(reference => reference.entity === entity.name)
-            .map(({name, fields}) => ({name, fields, entity: source, label: entityLabels[source]})));
+            .map(({name, fields}) => ({name, fields, entity: source, label: entityLabels[source],
+                cardinality: reverseCardinality(entities.get(source)!, Object.keys(fields))})));
         const keyValues = (key: unknown) => {
             const row = readRow(keys, key);
             return entity.pk.map(name => row[name]);
