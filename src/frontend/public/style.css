@@ -218,6 +218,7 @@ thead .pinned-col { z-index: 3; background: var(--surface-alt); }
 .pagination, .related-controls { flex-wrap: wrap; }
 .page-numbers { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .page-numbers:empty { display: none; }
+.page-numbers input { width: 5rem; min-width: 0; padding: 4px; }
 .page-numbers button { min-width: 2rem; min-height: 2rem; padding: 2px 5px; font-variant-numeric: tabular-nums; }
 .page-numbers [aria-current=page] { font-weight: bold; outline: 2px solid currentColor; outline-offset: -3px; }
 .table-scroll .field:has(> input.sheet-boolean) { min-width: 2rem; text-align: center; }

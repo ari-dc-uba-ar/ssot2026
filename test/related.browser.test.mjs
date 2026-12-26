@@ -49,7 +49,7 @@ test('related records page, cache and refresh through the real API', {timeout: 9
                 await send('Page.navigate', {url: `http://127.0.0.1:${server.address().port}`});
                 await waitFor(() => typeof document.querySelector('#login-form')?.onsubmit === 'function');
                 await t.test('jump directly, preserve an off-page foreign key and distinguish false from null', async () => {
-                    assert.deepEqual(await inPage(sheetControls), {labels: ['1', '19', '20', '21', '200'], jumps: [200],
+                    assert.deepEqual(await inPage(sheetControls), {labels: ['1', '19', '20', '21', '200'], jumps: [200, 45],
                         active: false, dirty: true, nullable: null, queries: [1, 80], retained: 42, selected: 'current'});
                 });
                 await inPage(() => {

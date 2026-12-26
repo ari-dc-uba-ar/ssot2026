@@ -8,7 +8,12 @@ export async function sheetControls() {
     pageNumbers(strip, 20, 200, number => jumps.push(number));
     const labels = [...strip.querySelectorAll('button')].map(b => b.textContent);
     strip.querySelector('[aria-current="page"]').click();
-    strip.lastElementChild.click();
+    strip.querySelector('button:last-of-type').click();
+    const jump = strip.querySelector('input');
+    for (const value of ['0', '3.5', '201', '45']) {
+        jump.value = value;
+        jump.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}));
+    }
     const column = {name: 'flag', label: 'Activo', type: 'boolean', nullable: false, optionalOnUpdate: false,
         constraints: {options: null, minLength: null, maxLength: null}};
     const editor = createRowEditor({inputs: [column], columns: [column]}, [], {flag: true});
@@ -28,7 +33,7 @@ export async function sheetControls() {
         }
     }], {fk: 42}, false);
     await picker.refresh();
-    picker.field.querySelector('.page-numbers button:last-child').click();
+    picker.field.querySelector('.page-numbers button:last-of-type').click();
     await new Promise(resolve => setTimeout(resolve, 0));
     return {labels, jumps, active: editor.read().flag, dirty: editor.dirty(), nullable: empty.read().flag,
         queries, retained: picker.read()[0][1], selected: picker.field.querySelector('select').value};

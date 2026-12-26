@@ -17,6 +17,23 @@ export function pageNumbers(holder: HTMLElement, current: number, total: number,
         holder.append(button);
         last = n;
     }
+    if (total <= 5) return;
+    const jump = element('input');
+    jump.type = 'number';
+    jump.min = '1';
+    jump.max = String(total);
+    jump.placeholder = 'Ir a…';
+    jump.setAttribute('aria-label', 'Ir a página');
+    // Navigation inside a reference editor must never mark the row as edited.
+    jump.oninput = jump.onchange = event => event.stopPropagation();
+    jump.onkeydown = event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (jump.checkValidity() && Number.isInteger(jump.valueAsNumber) && jump.valueAsNumber !== current)
+            go(jump.valueAsNumber);
+    };
+    holder.append(jump);
 }
 
 export function pageStrip() {
